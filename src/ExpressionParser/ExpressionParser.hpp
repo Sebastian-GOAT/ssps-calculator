@@ -4,6 +4,14 @@
 #include <etl/vector.h>
 #include <etl/string_view.h>
 
+enum class Function
+{
+    SIN,
+    COS,
+    TAN,
+    SQRT
+};
+
 enum class Operator
 {
     ADD,
@@ -26,6 +34,7 @@ struct Token
 {
     TokenType type;
     Operator op = Operator::ADD;
+    Function func = Function::SIN;
     double value = 0.0;
 };
 
