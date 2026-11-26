@@ -23,7 +23,15 @@ TokenList ExpressionParser::Tokenize(etl::string_view expression)
         };
 
         if (c == '+') push_operator(TokenType::OPERATOR, Operator::ADD);
-        else if (c == '-') push_operator(TokenType::OPERATOR, Operator::SUB);
+        else if (c == '-')
+        {
+            const bool is_unary = tokens.empty() ||
+                tokens.back().type == TokenType::OPERATOR ||
+                tokens.back().type == TokenType::LPAREN;
+
+            tokens.push_back(Token{TokenType::OPERATOR, is_unary ? Operator::NEG : Operator::SUB});
+            ++i;
+        }
         else if (c == '*') push_operator(TokenType::OPERATOR, Operator::MUL);
         else if (c == '/') push_operator(TokenType::OPERATOR, Operator::DIV);
         else if (c == '(') push_operator(TokenType::LPAREN);

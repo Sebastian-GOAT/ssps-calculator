@@ -18,7 +18,8 @@ enum class Operator
     SUB,
     MUL,
     DIV,
-    POW
+    POW,
+    NEG // Unary minus
 };
 
 enum class TokenType
