@@ -4,27 +4,30 @@ This is our calculator school project for our electrical engineering class (writ
 
 ## Folder structure
 
-1. Use CamelCase for naming files inside `src/`, each `.cpp` file should have its own `.h` file.
-2. Put `#pragma once` on top of every `.h` file instead of using the old `#ifndef #define ...`
-3. Because this is a relatively small project, we can keep the structure simple but clean:
+1. Use PascalCase for naming files inside `src/`, each `.cpp` file should have its own `.h` file.
+2. Use PascalCase for naming methods in classes.
+3. Put `#pragma once` on top of every `.h` file instead of using the old `#ifndef #define ...`
+4. Because this is a relatively small project, we can keep the structure simple but clean:
 
 > Note: The following showcase is just an example folder structure, you do not have to follow it exactly as it is.
 
 ```
 SSPSCalculator/
 │
-├── SSPSCalculator.ino
-│
 ├── src/
-│   ├── Calculator.h
-│   ├── Calculator.cpp
-│   ├── Parser.h
-│   ├── Parser.cpp
-│   ├── Input.h
-│   ├── Input.cpp
-│   ├── Display.h
-│   └── Display.cpp
+│   ├── main.cpp
+│   ├── Config.hpp
+│   ├── Parser/
+|   │   ├── Parser.h
+|   │   ├── Parser.cpp
+│   ├── Input/
+|   │   ├── Input.h
+|   │   ├── Input.cpp
+│   ├── Display/
+|   │   ├── Display.h
+|   └── └── Display.cpp
 |
+├── platformio.ini
 ├── .gitignore
 └── README.md
 ```
