@@ -2,6 +2,16 @@
 
 This is our calculator school project for our electrical engineering class (written in C++).
 
+## Commits
+
+1. Work on your own branch. Don't push directly to main - push to your own branch, open a Pull-Request later.
+2. Use conventional commits, for example:
+
+- `feat: add expression parser`
+- `fix: correct gpio pin definitions`
+- `docs: change naming convention`
+- `chore: fix typo`
+
 ## Folder structure
 
 1. Use PascalCase for naming files inside `src/`, each `.cpp` file should have its own `.h` file.
@@ -31,12 +41,3 @@ SSPSCalculator/
 ├── .gitignore
 └── README.md
 ```
-
-## Commits
-
-Use conventional commits, for example:
-
-- `feat: add expression parser`
-- `fix: correct gpio pin definitions`
-- `docs: change naming convention`
-- `chore: fix typo`
