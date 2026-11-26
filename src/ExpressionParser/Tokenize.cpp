@@ -1,8 +1,9 @@
 #include "ExpressionParser.hpp"
+#include "Error.hpp"
 
-TokenList ExpressionParser::Tokenize(etl::string_view expression)
+TokenizeResult ExpressionParser::Tokenize(etl::string_view expression)
 {
-    TokenList tokens;
+    TokenizeResult out;
     size_t i = 0;
 
     while (i < expression.size())
@@ -15,31 +16,37 @@ TokenList ExpressionParser::Tokenize(etl::string_view expression)
             continue;
         }
 
-        if (tokens.full()) return tokens;
+        if (out.tokens.full())
+        {
+            out.error = ParseError::TOO_MANY_TOKENS;
+            return out;
+        }
 
         auto push_operator = [&](TokenType type, Operator op = Operator::ADD) {
-            tokens.push_back(Token{type, op});
+            out.tokens.push_back(Token{type, op});
             ++i;
         };
 
         if (c == '+') push_operator(TokenType::OPERATOR, Operator::ADD);
         else if (c == '-')
         {
-            const bool is_unary = tokens.empty() ||
-                tokens.back().type == TokenType::OPERATOR ||
-                tokens.back().type == TokenType::LPAREN;
+            const bool is_unary = out.tokens.empty() ||
+                out.tokens.back().type == TokenType::OPERATOR ||
+                out.tokens.back().type == TokenType::LPAREN;
 
-            tokens.push_back(Token{TokenType::OPERATOR, is_unary ? Operator::NEG : Operator::SUB});
+            out.tokens.push_back(Token{TokenType::OPERATOR, is_unary ? Operator::NEG : Operator::SUB});
             ++i;
         }
         else if (c == '*') push_operator(TokenType::OPERATOR, Operator::MUL);
         else if (c == '/') push_operator(TokenType::OPERATOR, Operator::DIV);
+        else if (c == '^') push_operator(TokenType::OPERATOR, Operator::POW);
         else if (c == '(') push_operator(TokenType::LPAREN);
         else if (c == ')') push_operator(TokenType::RPAREN);
         else if ((c >= '0' && c <= '9') || c == '.')
         {
             double val = 0.0;
             bool seen_dot = (c == '.');
+            bool seen_digit = (c >= '0' && c <= '9');
             double frac_scale = 0.1;
 
             if (!seen_dot)
@@ -51,6 +58,7 @@ TokenList ExpressionParser::Tokenize(etl::string_view expression)
                 const char d = expression[i];
                 if (d >= '0' && d <= '9')
                 {
+                    seen_digit = true;
                     if (!seen_dot)
                         val = val * 10.0 + static_cast<double>(d - '0');
                     else
@@ -65,36 +73,54 @@ TokenList ExpressionParser::Tokenize(etl::string_view expression)
                     seen_dot = true;
                     ++i;
                 }
+                else if (d == '.')
+                {
+                    out.error = ParseError::INVALID_NUMBER;
+                    return out;
+                }
                 else break;
             }
 
-            tokens.push_back(Token{TokenType::NUMBER, Operator::ADD, Function::SIN, val});
+            if (!seen_digit)
+            {
+                out.error = ParseError::INVALID_NUMBER;
+                return out;
+            }
+
+            out.tokens.push_back(Token{TokenType::NUMBER, Operator::ADD, Function::SIN, val});
         }
-        else if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z'))
+        else if (c >= 'a' && c <= 'z')
         {
             const size_t start = i;
             while (i < expression.size())
             {
                 const char ch = expression[i];
-                if ((ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z'))
-                {
-                    ++i;
-                }
+                if (ch >= 'a' && ch <= 'z') ++i;
                 else break;
             }
 
             const etl::string_view ident = expression.substr(start, i - start);
             if (ident == "sin")
-                tokens.push_back(Token{TokenType::FUNCTION, Operator::ADD, Function::SIN});
+                out.tokens.push_back(Token{TokenType::FUNCTION, Operator::ADD, Function::SIN});
             else if (ident == "cos")
-                tokens.push_back(Token{TokenType::FUNCTION, Operator::ADD, Function::COS});
+                out.tokens.push_back(Token{TokenType::FUNCTION, Operator::ADD, Function::COS});
             else if (ident == "tan")
-                tokens.push_back(Token{TokenType::FUNCTION, Operator::ADD, Function::TAN});
+                out.tokens.push_back(Token{TokenType::FUNCTION, Operator::ADD, Function::TAN});
             else if (ident == "sqrt")
-                tokens.push_back(Token{TokenType::FUNCTION, Operator::ADD, Function::SQRT});
+                out.tokens.push_back(Token{TokenType::FUNCTION, Operator::ADD, Function::SQRT});
+            else if (ident == "abs")
+                out.tokens.push_back(Token{TokenType::FUNCTION, Operator::ADD, Function::ABS});
+            else
+            {
+                out.error = ParseError::UNKNOWN_TOKEN;
+                return out;
+            }
         }
-        else ++i;
+        else
+        {
+            out.error = ParseError::UNKNOWN_TOKEN;
+            return out;
+        }
     }
-
-    return tokens;
+    return out;
 }

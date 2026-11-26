@@ -1,6 +1,112 @@
 #include "ExpressionParser.hpp"
+#include "Error.hpp"
+#include <etl/stack.h>
 
-double ExpressionParser::Eval(const TokenList& rpn)
+EvalResult ExpressionParser::Eval(const TokenList& rpn)
 {
-    return 0;
+    EvalResult out;
+    etl::stack<double, MAX_TOKENS> values;
+
+    auto pop_val = [&](double& val) {
+        if (values.empty())
+        {
+            out.error = ParseError::STACK_ERROR;
+            return false;
+        }
+        val = values.top();
+        values.pop();
+        return true;
+    };
+
+    auto push_val = [&](double v) {
+        if (values.full())
+        {
+            out.error = ParseError::STACK_ERROR;
+            return false;
+        }
+        values.push(v);
+        return true;
+    };
+
+    for (size_t i = 0; i < rpn.size(); ++i)
+    {
+        const Token& tok = rpn[i];
+
+        if (tok.type == TokenType::NUMBER)
+        {
+            if (!push_val(tok.value)) return out;
+        }
+        else if (tok.type == TokenType::OPERATOR)
+        {
+            if (tok.op == Operator::NEG)
+            {
+                double x = 0.0;
+                if (!pop_val(x) || !push_val(-x)) return out;
+            }
+            else
+            {
+                double rhs = 0.0;
+                double lhs = 0.0;
+                if (!pop_val(rhs) || !pop_val(lhs)) return out;
+
+                double res = 0.0;
+                switch (tok.op)
+                {
+                case Operator::ADD: res = lhs + rhs; break;
+                case Operator::SUB: res = lhs - rhs; break;
+                case Operator::MUL: res = lhs * rhs; break;
+                case Operator::DIV:
+                    if (rhs == 0.0)
+                    {
+                        out.error = ParseError::DIV_BY_ZERO;
+                        return out;
+                    }
+                    res = lhs / rhs;
+                    break;
+                case Operator::POW: res = pow(lhs, rhs); break;
+                default:
+                    out.error = ParseError::UNKNOWN_TOKEN;
+                    return out;
+                }
+
+                if (!push_val(res)) return out;
+            }
+        }
+        else if (tok.type == TokenType::FUNCTION)
+        {
+            double x = 0.0;
+            if (!pop_val(x)) return out;
+
+            double res = 0.0;
+            switch (tok.func)
+            {
+            case Function::SIN:  res = sin(x); break;
+            case Function::COS:  res = cos(x); break;
+            case Function::TAN:  res = tan(x); break;
+            case Function::SQRT:
+                if (x < 0.0)
+                {
+                    out.error = ParseError::NEGATIVE_SQRT;
+                    return out;
+                }
+                res = sqrt(x);
+                break;
+            case Function::ABS:  res = fabs(x); break;
+            default:
+                out.error = ParseError::UNKNOWN_TOKEN;
+                return out;
+            }
+
+            if (!push_val(res)) return out;
+        }
+    }
+
+    if (values.size() != 1)
+    {
+        out.error = ParseError::STACK_ERROR;
+        return out;
+    }
+
+    out.value = values.top();
+    return out;
 }

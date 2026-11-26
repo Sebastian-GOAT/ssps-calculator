@@ -1,12 +1,28 @@
 #include "ExpressionParser.hpp"
+#include "Error.hpp"
 #include <etl/stack.h>
 
 using Stack = etl::stack<Token, MAX_TOKENS>;
 
-TokenList ExpressionParser::Parse(const TokenList& tokens)
+namespace
 {
-    TokenList rpn;
+    enum class PrevState
+    {
+        START,
+        VALUE,
+        BINARY_OP,
+        UNARY_OP,
+        FUNC,
+        LPAREN,
+        RPAREN
+    };
+}
+
+ParseResult ExpressionParser::Parse(const TokenList& tokens)
+{
+    ParseResult out;
     Stack op_stack;
+    PrevState prev = PrevState::START;
 
     // Helper functions
     auto precedence = [](Operator op) {
@@ -32,8 +48,22 @@ TokenList ExpressionParser::Parse(const TokenList& tokens)
     };
 
     auto push_rpn = [&](const Token& tok) {
-        if (rpn.full()) return false;
-        rpn.push_back(tok);
+        if (out.rpn.full())
+        {
+            out.error = ParseError::STACK_ERROR;
+            return false;
+        }
+        out.rpn.push_back(tok);
+        return true;
+    };
+
+    auto push_op = [&](const Token& tok) {
+        if (op_stack.full())
+        {
+            out.error = ParseError::STACK_ERROR;
+            return false;
+        }
+        op_stack.push(tok);
         return true;
     };
 
@@ -45,35 +75,89 @@ TokenList ExpressionParser::Parse(const TokenList& tokens)
         switch (tok.type)
         {
         case TokenType::NUMBER:
-            if (!push_rpn(tok)) return rpn;
+            if (prev == PrevState::VALUE || prev == PrevState::RPAREN)
+            {
+                out.error = ParseError::MISSING_OPERATOR;
+                return out;
+            }
+            if (!push_rpn(tok)) return out;
+            prev = PrevState::VALUE;
             break;
 
         case TokenType::FUNCTION:
-            if (!op_stack.full()) op_stack.push(tok);
+            if (prev == PrevState::VALUE || prev == PrevState::RPAREN)
+            {
+                out.error = ParseError::MISSING_OPERATOR;
+                return out;
+            }
+            if (!push_op(tok)) return out;
+            prev = PrevState::FUNC;
             break;
 
         case TokenType::LPAREN:
-            if (!op_stack.full()) op_stack.push(tok);
+            if (prev == PrevState::VALUE || prev == PrevState::RPAREN)
+            {
+                out.error = ParseError::MISSING_OPERATOR;
+                return out;
+            }
+            if (!push_op(tok)) return out;
+            prev = PrevState::LPAREN;
             break;
 
         case TokenType::RPAREN:
+            if (prev == PrevState::LPAREN)
+            {
+                out.error = ParseError::EMPTY_PARENS;
+                return out;
+            }
+            if (prev == PrevState::START || prev == PrevState::BINARY_OP ||
+                prev == PrevState::UNARY_OP || prev == PrevState::FUNC)
+            {
+                out.error = ParseError::MISSING_OPERAND;
+                return out;
+            }
+
             while (!op_stack.empty() && op_stack.top().type != TokenType::LPAREN)
             {
-                if (!push_rpn(op_stack.top())) return rpn;
+                if (!push_rpn(op_stack.top())) return out;
                 op_stack.pop();
             }
-            if (!op_stack.empty() && op_stack.top().type == TokenType::LPAREN)
+
+            if (op_stack.empty() || op_stack.top().type != TokenType::LPAREN)
             {
-                op_stack.pop(); // discard '('
+                out.error = ParseError::UNMATCHED_PAREN;
+                return out;
             }
+            op_stack.pop(); // discard '('
+
             if (!op_stack.empty() && op_stack.top().type == TokenType::FUNCTION)
             {
-                if (!push_rpn(op_stack.top())) return rpn;
+                if (!push_rpn(op_stack.top())) return out;
                 op_stack.pop();
             }
+            prev = PrevState::RPAREN;
             break;
 
         case TokenType::OPERATOR:
+            if (tok.op == Operator::NEG)
+            {
+                if (prev == PrevState::VALUE || prev == PrevState::RPAREN)
+                {
+                    out.error = ParseError::MISSING_OPERATOR;
+                    return out;
+                }
+            }
+            else
+            {
+                if (prev == PrevState::START || prev == PrevState::BINARY_OP ||
+                    prev == PrevState::UNARY_OP || prev == PrevState::FUNC ||
+                    prev == PrevState::LPAREN)
+                {
+                    out.error = ParseError::MISSING_OPERAND;
+                    return out;
+                }
+            }
+
             while (!op_stack.empty())
             {
                 const Token& top = op_stack.top();
@@ -81,7 +165,7 @@ TokenList ExpressionParser::Parse(const TokenList& tokens)
 
                 if (top.type == TokenType::FUNCTION)
                 {
-                    if (!push_rpn(top)) return rpn;
+                    if (!push_rpn(top)) return out;
                     op_stack.pop();
                     continue;
                 }
@@ -96,26 +180,37 @@ TokenList ExpressionParser::Parse(const TokenList& tokens)
 
                     if (should_pop)
                     {
-                        if (!push_rpn(top)) return rpn;
+                        if (!push_rpn(top)) return out;
                         op_stack.pop();
                         continue;
                     }
                 }
                 break;
             }
-            if (!op_stack.full()) op_stack.push(tok);
+
+            if (!push_op(tok)) return out;
+            prev = (tok.op == Operator::NEG) ? PrevState::UNARY_OP : PrevState::BINARY_OP;
             break;
         }
     }
 
+    if (prev == PrevState::START || prev == PrevState::BINARY_OP ||
+        prev == PrevState::UNARY_OP || prev == PrevState::FUNC)
+    {
+        out.error = ParseError::MISSING_OPERAND;
+        return out;
+    }
+
     while (!op_stack.empty())
     {
-        if (op_stack.top().type != TokenType::LPAREN)
+        if (op_stack.top().type == TokenType::LPAREN)
         {
-            if (!push_rpn(op_stack.top())) return rpn;
+            out.error = ParseError::UNMATCHED_PAREN;
+            return out;
         }
+        if (!push_rpn(op_stack.top())) return out;
         op_stack.pop();
     }
 
-    return rpn;
+    return out;
 }

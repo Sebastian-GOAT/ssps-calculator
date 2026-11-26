@@ -6,4 +6,7 @@ The parser can handle the following expressions:
 - Basic operators (+, -, *, /, ^)
 - Unary minus (-4, -9.26, -7, ...)
 - Nested parenthesis
-- Basic functions (sqrt, sin, cos, tan)
+- Basic functions
+    - sin, cos, tan
+    - sqrt
+    - abs
