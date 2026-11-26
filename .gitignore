@@ -1,0 +1,26 @@
+# VS Code
+.vscode/
+
+# Arduino IDE
+*.ino.eep
+*.ino.elf
+*.ino.hex
+*.ino.with_bootloader.bin
+*.ino.with_bootloader.hex
+
+# Build artifacts
+build/
+.pio/
+out/
+*.o
+*.a
+
+# OS generated files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Temporary files
+*.tmp
+*.bak
+*~
