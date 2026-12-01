@@ -1,6 +1,8 @@
 #include "Config.hpp"
 #include "ExpressionParser/ExpressionParser.hpp"
 #include "Display/Display.hpp"
+#include <etl/string.h>
+#include <etl/string_view.h>
 
 Display display;
 
@@ -55,56 +57,54 @@ bool is_pressed(uint8_t btn_pin)
     return false;
 }
 
+int symbols_index = 0;
+
 void setup()
 {
-    // Physical components
     display.Init();
+
+    display.DisplaySymbol(symbols[0]);
+    display.DisplayResult(0);
 
     pinMode(BTN_RED, INPUT_PULLUP);
     pinMode(BTN_YELLOW, INPUT_PULLUP);
     pinMode(BTN_GREEN, INPUT_PULLUP);
 
-    // Parser
     Serial.begin(9600);
-
-    constexpr etl::string_view expression = "-2^10";
-
-    auto tokens = ExpressionParser::Tokenize(expression);
-    if (!tokens.ok())
-    {
-        Serial.print("Tokenize error");
-        return;
-    }
-
-    auto rpn = ExpressionParser::Parse(tokens.tokens);
-    if (!rpn.ok())
-    {
-        Serial.print("Parse error");
-        return;
-    }
-
-    auto result = ExpressionParser::Eval(rpn.rpn);
-    if (!result.ok())
-    {
-        Serial.print("Eval error");
-        return;
-    }
-
-    Serial.println(result.value, 6);
-    display.DisplayExpression(expression);
-    display.DisplayResult(result.value);
 }
 
 void loop()
 {
-    if (is_pressed(BTN_RED))
+    if (is_pressed(BTN_RED)) display.TogglePower();
+    
+    if (!display.is_on) return;
+
+    if (is_pressed(BTN_YELLOW))
     {
-        display.TogglePower();
+        symbols_index = (symbols_index + 1) % symbols_length;
+        display.DisplaySymbol(symbols[symbols_index]);
     }
-    if (is_pressed(BTN_YELLOW)) Serial.println("YELLOW");
     if (is_pressed(BTN_GREEN))
     {
-        display.DisplayResult(3.14159);
+        if (display.expression == "TOKENIZE ERROR" || display.expression == "TOKENIZE ERROR" || display.expression == "TOKENIZE ERROR")
+        {
+            display.expression = "";
+            symbols_index = 0;
+            display.ClearExpression();
+            display.DisplaySymbol(symbols[0]);
+            return;
+        }
+
+        const etl::string_view symbol = symbols[symbols_index];
+        
+        if (symbol == "=") display.HandleEquals();
+        else if (symbol == "<--") display.HandleBackspace();
+        else if (symbol == "<") display.HandleLeft();
+        else if (symbol == ">") display.HandleRight();
+        else if (symbol == "C") display.HandleClear();
+        else display.HandleSymbol(symbol);
+
+        symbols_index = 0;
     }
 
     delay(20);

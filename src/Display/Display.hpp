@@ -2,6 +2,7 @@
 
 #include "Config.hpp"
 #include <LiquidCrystal_I2C.h>
+#include <etl/string.h>
 #include <etl/string_view.h>
 
 using LCD = LiquidCrystal_I2C;
@@ -9,6 +10,9 @@ using LCD = LiquidCrystal_I2C;
 class Display
 {
 public:
+    bool is_on;
+    etl::string<MAX_EXPRESSION_LENGTH> expression;
+
     Display();
     void Init();
 
@@ -16,12 +20,26 @@ public:
     void TurnOn();
     void TurnOff();
 
+    void SetCursor(int cursor);
+    int GetCursor() const;
+
+    void ClearResult();
+    void ClearExpression();
+    void ClearSymbol();
+
     void DisplayResult(double value);
-    void DisplayExpression(etl::string_view expression);
+    void DisplayExpression();
+    void DisplaySymbol(const etl::string_view& symbol);
+
+    // Buttons
+    void HandleEquals();
+    void HandleClear();
+    void HandleSymbol(const etl::string_view& symbol);
+    void HandleLeft();
+    void HandleRight();
+    void HandleBackspace();
 
 private:
     LCD _lcd;
-    bool _is_on;
-
-    void ClearRow(uint8_t row_index);
+    int _cursor;
 };

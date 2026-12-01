@@ -1,5 +1,6 @@
 #include "ExpressionParser.hpp"
 #include "Error.hpp"
+#include "Config.hpp"
 #include <etl/stack.h>
 
 // Helper power function (pow() from <math.h> behaves unexpectedly for integers)
@@ -34,7 +35,7 @@ double custom_pow(double base, double exp)
 EvalResult ExpressionParser::Eval(const TokenList& rpn)
 {
     EvalResult out;
-    etl::stack<double, MAX_TOKENS> values;
+    etl::stack<double, MAX_EXPRESSION_LENGTH> values;
 
     auto pop_val = [&](double& val) {
         if (values.empty())
