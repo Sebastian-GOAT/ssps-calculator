@@ -17,6 +17,9 @@ void Display::Init()
 // POWER
 void Display::TogglePower()
 {
+    this->expression = "";
+    this->_cursor = 0;
+
     this->is_on = !this->is_on;
 
     if (this->is_on) this->TurnOn();

@@ -11,6 +11,19 @@
 #undef Rw
 #undef En
 
+constexpr byte ROWS = 4;
+constexpr byte COLS = 4;
+
+constexpr byte rowPins[ROWS] = {9, 8, 7, 6};
+constexpr byte colPins[COLS] = {13, 12, 11, 10};
+
+constexpr char keys[ROWS][COLS] = {
+  {'7', '8', '9', '+'},
+  {'4', '5', '6', '-'},
+  {'1', '2', '3', '*'},
+  {'0', 'C', '=', '/'}
+};
+
 constexpr uint8_t LCD_WIDTH = 16;
 constexpr uint8_t LCD_HEIGHT = 2;
 constexpr uint8_t LCD_DECIMAL_PLACES = 6;
@@ -30,4 +43,4 @@ constexpr etl::string_view symbols[] = {
     "sin", "cos", "tan", "sqrt", "abs"
 };
 
-constexpr int MAX_EXPRESSION_LENGTH = 11;
+constexpr int MAX_EXPRESSION_LENGTH = 16;
