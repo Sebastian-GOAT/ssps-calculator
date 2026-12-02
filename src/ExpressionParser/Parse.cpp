@@ -1,8 +1,9 @@
 #include "ExpressionParser.hpp"
 #include "Error.hpp"
+#include "Config.hpp"
 #include <etl/stack.h>
 
-using Stack = etl::stack<Token, MAX_TOKENS>;
+using Stack = etl::stack<Token, MAX_EXPRESSION_LENGTH>;
 
 namespace
 {

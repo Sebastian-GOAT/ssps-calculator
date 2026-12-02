@@ -1,11 +1,41 @@
 #include "ExpressionParser.hpp"
 #include "Error.hpp"
+#include "Config.hpp"
 #include <etl/stack.h>
+
+// Helper power function (pow() from <math.h> behaves unexpectedly for integers)
+double custom_pow(double base, double exp)
+{
+  if (exp > -16777216.0 && exp < 16777216.0)
+  {
+    int32_t n = static_cast<int32_t>(lround(exp));
+
+    if (fabs(exp - static_cast<double>(n)) < 1e-5)
+    {
+      bool neg = n < 0;
+      uint32_t k = neg ? (static_cast<uint32_t>(-(n + 1)) + 1UL)
+                       : static_cast<uint32_t>(n);
+      double res = 1.0;
+      double cur = base;
+
+      while (k > 0)
+      {
+        if (k & 1UL) res *= cur;
+        if (k > 1UL) cur *= cur;
+        k >>= 1UL;
+      }
+
+      return neg ? (1.0 / res) : res;
+    }
+  }
+
+  return pow(base, exp);
+}
 
 EvalResult ExpressionParser::Eval(const TokenList& rpn)
 {
     EvalResult out;
-    etl::stack<double, MAX_TOKENS> values;
+    etl::stack<double, MAX_EXPRESSION_LENGTH> values;
 
     auto pop_val = [&](double& val) {
         if (values.empty())
@@ -63,7 +93,7 @@ EvalResult ExpressionParser::Eval(const TokenList& rpn)
                     }
                     res = lhs / rhs;
                     break;
-                case Operator::POW: res = pow(lhs, rhs); break;
+                case Operator::POW: res = custom_pow(lhs, rhs); break;
                 default:
                     out.error = ParseError::UNKNOWN_TOKEN;
                     return out;

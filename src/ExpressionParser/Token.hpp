@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Config.hpp"
 #include <stddef.h>
 #include <etl/vector.h>
 
@@ -39,5 +40,4 @@ struct Token
     double value = 0.0;
 };
 
-constexpr size_t MAX_TOKENS = 32;
-using TokenList = etl::vector<Token, MAX_TOKENS>;
+using TokenList = etl::vector<Token, MAX_EXPRESSION_LENGTH>;
