@@ -1,6 +1,6 @@
 # SSPŠ Calculator
 
-This is our calculator school project for our electrical engineering class (written in C++).
+This is our calculator school project for our electrical engineering class (written in C++, Arm Assambly and C).
 
 ## Commits
 
