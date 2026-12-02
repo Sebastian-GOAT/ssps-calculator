@@ -11,6 +11,7 @@
 #undef Rw
 #undef En
 
+// Buttons
 constexpr byte ROWS = 4;
 constexpr byte COLS = 4;
 
@@ -21,26 +22,16 @@ constexpr char keys[ROWS][COLS] = {
   {'7', '8', '9', '+'},
   {'4', '5', '6', '-'},
   {'1', '2', '3', '*'},
-  {'0', 'C', '=', '/'}
+  {'0', '<', '>', '='}
 };
-
-constexpr uint8_t LCD_WIDTH = 16;
-constexpr uint8_t LCD_HEIGHT = 2;
-constexpr uint8_t LCD_DECIMAL_PLACES = 6;
 
 constexpr uint8_t BTN_RED = 2;
 constexpr uint8_t BTN_YELLOW = 3;
 constexpr uint8_t BTN_GREEN = 4;
 
-constexpr int symbols_length = 28;
-constexpr int symbols_max_length = 4;
-constexpr etl::string_view symbols[] = {
-    "=", "C", "<--", "<", ">",
-    ".",
-    "0", "1", "2", "3", "4", "5", "6", "7", "8", "9",
-    "+", "-", "*", "/", "^",
-    "(", ")",
-    "sin", "cos", "tan", "sqrt", "abs"
-};
+// LCD
+constexpr uint8_t LCD_WIDTH = 16;
+constexpr uint8_t LCD_HEIGHT = 2;
+constexpr uint8_t LCD_DECIMAL_PLACES = 6;
 
-constexpr int MAX_EXPRESSION_LENGTH = 16;
+constexpr int MAX_EXPRESSION_LENGTH = 32; // Keep it low (<= 32) for Arduino UNO

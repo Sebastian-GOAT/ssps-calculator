@@ -32,7 +32,6 @@ void Display::HandleEquals()
 
     Serial.println(result.value, LCD_DECIMAL_PLACES);
     this->DisplayResult(result.value);
-    this->DisplaySymbol(symbols[0]);
 }
 
 void Display::HandleClear()
@@ -40,41 +39,42 @@ void Display::HandleClear()
     this->expression = "";
     this->_cursor = 0;
     this->DisplayExpression();
-    this->DisplaySymbol(symbols[0]);
     this->DisplayResult(0);
 }
 
 void Display::HandleSymbol(const etl::string_view& symbol)
 {
-    if (this->expression.length() >= LCD_WIDTH - symbols_max_length)
-    {
-        this->ClearExpression();
-        this->DisplaySymbol(symbols[0]);
-        return;
-    }
+    int expr_len = this->expression.length();
+    int symbol_len = symbol.length();
+
+    if (expr_len + symbol_len > MAX_EXPRESSION_LENGTH) return;
 
     this->expression.insert(_cursor, symbol);
-    this->_cursor++;
+    
+    this->_cursor += symbol_len;
+    if (this->_cursor > this->_left + LCD_WIDTH) 
+        this->_left = this->_cursor - LCD_WIDTH;
+
     this->DisplayExpression();
-    this->DisplaySymbol(symbols[0]);
 }
 
 void Display::HandleLeft()
 {
     this->_cursor--;
-    if (this->_cursor < 0) this->_cursor = 0;
+    if (this->_cursor < 0) this->_cursor++;
+    if (this->_cursor < this->_left) this->_left--;
 
-    this->DisplaySymbol(symbols[0]);
+    this->DisplayExpression();
 }
 
 void Display::HandleRight()
 {
     int expr_len = this->expression.length();
 
-    this->_cursor++;
-    if (this->_cursor > expr_len) this->_cursor = expr_len;
-    
-    this->DisplaySymbol(symbols[0]);
+    if (this->_cursor < expr_len) this->_cursor++;
+    if (this->_cursor > this->_left + LCD_WIDTH) this->_left++;
+
+    this->DisplayExpression();
 }
 
 void Display::HandleBackspace()
@@ -85,5 +85,4 @@ void Display::HandleBackspace()
     this->expression.erase(this->_cursor, 1);
 
     this->DisplayExpression();
-    this->DisplaySymbol(symbols[0]);
 }

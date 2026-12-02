@@ -16,20 +16,16 @@ public:
     Display();
     void Init();
 
+    // Power
     void TogglePower();
     void TurnOn();
     void TurnOff();
 
-    void SetCursor(int cursor);
-    int GetCursor() const;
-
     void ClearResult();
     void ClearExpression();
-    void ClearSymbol();
 
     void DisplayResult(double value);
     void DisplayExpression();
-    void DisplaySymbol(const etl::string_view& symbol);
 
     // Buttons
     void HandleEquals();
@@ -42,4 +38,5 @@ public:
 private:
     LCD _lcd;
     int _cursor;
+    int _left;
 };
