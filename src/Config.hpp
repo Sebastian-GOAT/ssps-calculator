@@ -12,22 +12,20 @@
 #undef En
 
 // Buttons
-constexpr byte ROWS = 4;
-constexpr byte COLS = 4;
+constexpr byte BTN_MATRIX_ROWS = 4;
+constexpr byte BTN_MATRIX_COLS = 4;
 
-constexpr byte rowPins[ROWS] = {9, 8, 7, 6};
-constexpr byte colPins[COLS] = {13, 12, 11, 10};
+constexpr byte ROW_PINS[BTN_MATRIX_ROWS] = {9, 8, 7, 6};
+constexpr byte COL_PINS[BTN_MATRIX_COLS] = {13, 12, 11, 10};
 
-constexpr char keys[ROWS][COLS] = {
-  {'7', '8', '9', '+'},
-  {'4', '5', '6', '-'},
-  {'1', '2', '3', '*'},
-  {'0', '<', '>', '='}
+constexpr etl::string_view keys[BTN_MATRIX_ROWS][BTN_MATRIX_COLS] = {
+  {"7", "8", "9", "+"},
+  {"4", "5", "6", "-"},
+  {"1", "2", "3", "*"},
+  {"0", "(", ")", "="}
 };
 
-constexpr uint8_t BTN_RED = 2;
-constexpr uint8_t BTN_YELLOW = 3;
-constexpr uint8_t BTN_GREEN = 4;
+constexpr uint16_t BTN_DEBOUNCE_MS = 100;
 
 // LCD
 constexpr uint8_t LCD_WIDTH = 16;

@@ -1,26 +1,37 @@
 #include "Config.hpp"
 #include "ExpressionParser/ExpressionParser.hpp"
 #include "Display/Display.hpp"
-#include <etl/string_view.h>
+#include "Buttons/Buttons.hpp"
 
 Display display;
+ButtonManager btn_manager;
 
 void setup()
 {
     display.Init();
+    btn_manager.Init();
 
-    pinMode(BTN_RED, INPUT_PULLUP);
-    pinMode(BTN_YELLOW, INPUT_PULLUP);
-    pinMode(BTN_GREEN, INPUT_PULLUP);
-
-    for (byte r = 0; r < ROWS; r++)
-    {
-        pinMode(rowPins[r], OUTPUT);
-        digitalWrite(rowPins[r], HIGH);
-    }
-
-    for (byte c = 0; c < COLS; c++)
-        pinMode(colPins[c], INPUT_PULLUP);
+    btn_manager.HandlePress("=", []() { display.HandleEquals(); });
+    btn_manager.HandlePress("C", []() { display.HandleClear(); });
+    btn_manager.HandlePress("<", []() { display.HandleLeft(); });
+    btn_manager.HandlePress(">", []() { display.HandleRight(); });
+    btn_manager.HandlePress("(", []() { display.HandleSymbol("("); });
+    btn_manager.HandlePress(")", []() { display.HandleSymbol(")"); });
+    btn_manager.HandlePress("+", []() { display.HandleSymbol("+"); });
+    btn_manager.HandlePress("-", []() { display.HandleSymbol("-"); });
+    btn_manager.HandlePress("*", []() { display.HandleSymbol("*"); });
+    btn_manager.HandlePress("/", []() { display.HandleSymbol("/"); });
+    btn_manager.HandlePress("^", []() { display.HandleSymbol("^"); });
+    btn_manager.HandlePress("0", []() { display.HandleSymbol("0"); });
+    btn_manager.HandlePress("1", []() { display.HandleSymbol("1"); });
+    btn_manager.HandlePress("2", []() { display.HandleSymbol("2"); });
+    btn_manager.HandlePress("3", []() { display.HandleSymbol("3"); });
+    btn_manager.HandlePress("4", []() { display.HandleSymbol("4"); });
+    btn_manager.HandlePress("5", []() { display.HandleSymbol("5"); });
+    btn_manager.HandlePress("6", []() { display.HandleSymbol("6"); });
+    btn_manager.HandlePress("7", []() { display.HandleSymbol("7"); });
+    btn_manager.HandlePress("8", []() { display.HandleSymbol("8"); });
+    btn_manager.HandlePress("9", []() { display.HandleSymbol("9"); });
 
     Serial.begin(9600);
 }
@@ -29,44 +40,7 @@ void loop()
 {   
     if (!display.is_on) return;
 
-    for (byte r = 0; r < ROWS; r++)
-    {
-        // 1. Pull the current row LOW (ground)
-        digitalWrite(rowPins[r], LOW);
-        
-        // 2. Check each column for a LOW signal
-        for (byte c = 0; c < COLS; c++)
-        {
-            if (digitalRead(colPins[c]) == LOW)
-            {
-                char key = keys[r][c];
+    btn_manager.CheckPresses();
 
-                if (
-                    display.expression == "PARSE ERROR" ||
-                    display.expression == "TOKENIZE ERROR" ||
-                    display.expression == "EVAL ERROR"
-                )
-                {
-                    if (key == 'C') display.HandleClear();
-                    continue;
-                }
-
-                if (key == '=') display.HandleEquals();
-                else if (key == 'C') display.HandleClear();
-                else if (key == '<') display.HandleLeft();
-                else if (key == '>') display.HandleRight();
-                else
-                {
-                    etl::string_view symbol(&key, 1);
-                    display.HandleSymbol(symbol);
-                }
-                delay(50);
-            }
-        }
-        
-        // 3. Return the row to HIGH before moving to the next
-        digitalWrite(rowPins[r], HIGH);
-    }
-
-    delay(20);
+    delay(BTN_DEBOUNCE_MS);
 }

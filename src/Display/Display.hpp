@@ -39,4 +39,6 @@ private:
     LCD _lcd;
     int _cursor;
     int _left;
+
+    bool IsError();
 };
