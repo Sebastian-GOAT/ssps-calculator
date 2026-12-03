@@ -14,9 +14,9 @@ This is our calculator school project for our electrical engineering class (writ
 
 ## Folder structure
 
-1. Use PascalCase for naming files inside `src/`, each `.cpp` file should have its own `.h` file.
+1. Use PascalCase for naming files inside `src/`, each `.cpp` file should have its own `.hpp` file.
 2. Use PascalCase for naming methods in classes.
-3. Put `#pragma once` on top of every `.h` file instead of using the old `#ifndef #define ...`
+3. Put `#pragma once` on top of every `.hpp` file instead of using the old `#ifndef #define ...`
 4. Because this is a relatively small project, we can keep the structure simple but clean:
 
 > Note: The following showcase is just an example folder structure, you do not have to follow it exactly as it is.
@@ -28,13 +28,13 @@ SSPSCalculator/
 │   ├── main.cpp
 │   ├── Config.hpp
 │   ├── Parser/
-|   │   ├── Parser.h
+|   │   ├── Parser.hpp
 |   │   ├── Parser.cpp
 │   ├── Input/
-|   │   ├── Input.h
+|   │   ├── Input.hpp
 |   │   ├── Input.cpp
 │   ├── Display/
-|   │   ├── Display.h
+|   │   ├── Display.hpp
 |   └── └── Display.cpp
 |
 ├── platformio.ini
