@@ -3,7 +3,7 @@
 #include "Config.hpp"
 #include <etl/string_view.h>
 
-using ButtonHandler = void (*)();
+using ButtonHandler = void (*)(const etl::string_view& key);
 
 class ButtonManager
 {

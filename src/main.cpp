@@ -8,32 +8,23 @@ ButtonManager btn_manager;
 
 void setup()
 {
+    Serial.begin(9600);
+
     display.Init();
     btn_manager.Init();
 
-    btn_manager.HandlePress("=", []() { display.HandleEquals(); });
-    btn_manager.HandlePress("C", []() { display.HandleClear(); });
-    btn_manager.HandlePress("<", []() { display.HandleLeft(); });
-    btn_manager.HandlePress(">", []() { display.HandleRight(); });
-    btn_manager.HandlePress("(", []() { display.HandleSymbol("("); });
-    btn_manager.HandlePress(")", []() { display.HandleSymbol(")"); });
-    btn_manager.HandlePress("+", []() { display.HandleSymbol("+"); });
-    btn_manager.HandlePress("-", []() { display.HandleSymbol("-"); });
-    btn_manager.HandlePress("*", []() { display.HandleSymbol("*"); });
-    btn_manager.HandlePress("/", []() { display.HandleSymbol("/"); });
-    btn_manager.HandlePress("^", []() { display.HandleSymbol("^"); });
-    btn_manager.HandlePress("0", []() { display.HandleSymbol("0"); });
-    btn_manager.HandlePress("1", []() { display.HandleSymbol("1"); });
-    btn_manager.HandlePress("2", []() { display.HandleSymbol("2"); });
-    btn_manager.HandlePress("3", []() { display.HandleSymbol("3"); });
-    btn_manager.HandlePress("4", []() { display.HandleSymbol("4"); });
-    btn_manager.HandlePress("5", []() { display.HandleSymbol("5"); });
-    btn_manager.HandlePress("6", []() { display.HandleSymbol("6"); });
-    btn_manager.HandlePress("7", []() { display.HandleSymbol("7"); });
-    btn_manager.HandlePress("8", []() { display.HandleSymbol("8"); });
-    btn_manager.HandlePress("9", []() { display.HandleSymbol("9"); });
+    btn_manager.HandlePress("=", [](const etl::string_view&) { display.HandleEquals(); });
+    btn_manager.HandlePress("C", [](const etl::string_view&) { display.HandleClear(); });
+    btn_manager.HandlePress("<", [](const etl::string_view&) { display.HandleLeft(); });
+    btn_manager.HandlePress(">", [](const etl::string_view&) { display.HandleRight(); });
 
-    Serial.begin(9600);
+    constexpr etl::string_view symbols[] = {
+        "(", ")", "+", "-", "*", "/", "^",
+        "0", "1", "2", "3", "4", "5", "6", "7", "8", "9"
+    };
+
+    for (const auto sym : symbols)
+        btn_manager.HandlePress(sym, [](const etl::string_view& key) { display.HandleSymbol(key); });
 }
 
 void loop()

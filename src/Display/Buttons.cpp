@@ -20,6 +20,8 @@ void Display::HandleEquals()
     if (!tokens.ok())
     {
         this->expression = "TOKENIZE ERROR";
+        this->_cursor = 0;
+        this->_left = 0;
         this->DisplayExpression();
         this->_lcd.setCursor(this->expression.length(), 0);
         return;
@@ -29,6 +31,8 @@ void Display::HandleEquals()
     if (!rpn.ok())
     {
         this->expression = "PARSE ERROR";
+        this->_cursor = 0;
+        this->_left = 0;
         this->DisplayExpression();
         this->_lcd.setCursor(this->expression.length(), 0);
         return;
@@ -38,6 +42,8 @@ void Display::HandleEquals()
     if (!result.ok())
     {
         this->expression = "EVAL ERROR";
+        this->_cursor = 0;
+        this->_left = 0;
         this->DisplayExpression();
         this->_lcd.setCursor(this->expression.length(), 0);
         return;

@@ -32,4 +32,4 @@ constexpr uint8_t LCD_WIDTH = 16;
 constexpr uint8_t LCD_HEIGHT = 2;
 constexpr uint8_t LCD_DECIMAL_PLACES = 6;
 
-constexpr int MAX_EXPRESSION_LENGTH = 32; // Keep it low (<= 32) for Arduino UNO
+constexpr int MAX_EXPRESSION_LENGTH = 24; // Keep it low for Arduino UNO

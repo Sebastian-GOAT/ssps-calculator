@@ -41,7 +41,7 @@ void ButtonManager::CheckPresses()
 
             // Trigger only when the button goes from NOT pressed -> PRESSED
             if (is_pressed && !this->was_pressed[r][c] && this->handlers[r][c] != nullptr)
-                this->handlers[r][c]();
+                this->handlers[r][c](keys[r][c]);
 
             // Save current state for the next scan
             this->was_pressed[r][c] = is_pressed;
