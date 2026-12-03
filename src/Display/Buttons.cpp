@@ -1,36 +1,54 @@
 #include "Display.hpp"
 #include "ExpressionParser/ExpressionParser.hpp"
 
+// ERROR HELPER
+bool Display::IsError()
+{
+    return (
+        this->expression == "TOKENIZE ERROR" ||
+        this->expression == "PARSE ERROR" ||
+        this->expression == "EVAL ERROR"
+    );
+}
+
+// HANDLERS
 void Display::HandleEquals()
 {
+    if (this->IsError()) return;
+
     auto tokens = ExpressionParser::Tokenize(this->expression);
     if (!tokens.ok())
     {
-        Serial.println("TOKENIZE ERROR");
         this->expression = "TOKENIZE ERROR";
+        this->_cursor = 0;
+        this->_left = 0;
         this->DisplayExpression();
+        this->_lcd.setCursor(this->expression.length(), 0);
         return;
     }
 
     auto rpn = ExpressionParser::Parse(tokens.tokens);
     if (!rpn.ok())
     {
-        Serial.println("PARSE ERROR");
         this->expression = "PARSE ERROR";
+        this->_cursor = 0;
+        this->_left = 0;
         this->DisplayExpression();
+        this->_lcd.setCursor(this->expression.length(), 0);
         return;
     }
 
     auto result = ExpressionParser::Eval(rpn.rpn);
     if (!result.ok())
     {
-        Serial.println("EVAL ERROR");
         this->expression = "EVAL ERROR";
+        this->_cursor = 0;
+        this->_left = 0;
         this->DisplayExpression();
+        this->_lcd.setCursor(this->expression.length(), 0);
         return;
     }
 
-    Serial.println(result.value, LCD_DECIMAL_PLACES);
     this->DisplayResult(result.value);
 }
 
@@ -44,6 +62,8 @@ void Display::HandleClear()
 
 void Display::HandleSymbol(const etl::string_view& symbol)
 {
+    if (this->IsError()) return;
+
     int expr_len = this->expression.length();
     int symbol_len = symbol.length();
 
@@ -60,6 +80,8 @@ void Display::HandleSymbol(const etl::string_view& symbol)
 
 void Display::HandleLeft()
 {
+    if (this->IsError()) return;
+
     this->_cursor--;
     if (this->_cursor < 0) this->_cursor++;
     if (this->_cursor < this->_left) this->_left--;
@@ -69,6 +91,8 @@ void Display::HandleLeft()
 
 void Display::HandleRight()
 {
+    if (this->IsError()) return;
+
     int expr_len = this->expression.length();
 
     if (this->_cursor < expr_len) this->_cursor++;
@@ -79,7 +103,7 @@ void Display::HandleRight()
 
 void Display::HandleBackspace()
 {
-    if (this->expression.empty() || this->_cursor == 0) return;
+    if (this->IsError() || this->expression.empty() || this->_cursor == 0) return;
 
     this->_cursor--;
     this->expression.erase(this->_cursor, 1);
